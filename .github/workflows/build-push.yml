@@ -74,7 +74,7 @@ jobs:
 
       - name: Update image
         shell: cmd
-        run: kubectl -n wisecow set image deployment/wisecow wisecow=${{ env.IMAGE_NAME }}:${{ github.sha }}
+        run: kubectl -n wisecow set image deployment/wisecow wisecow=${{ env.IMAGE_NAME }}:latest
 
       - name: Verify rollout
         shell: cmd
