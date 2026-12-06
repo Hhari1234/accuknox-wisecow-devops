@@ -69,14 +69,14 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Apply manifests
-        shell: bash
+        shell: cmd
         run: kubectl apply -f k8s/namespace.yaml && kubectl apply -f k8s/deployment.yaml && kubectl apply -f k8s/service.yaml && kubectl apply -f k8s/ingress.yaml
 
       - name: Update image
-        shell: bash
+        shell: cmd
         run: kubectl -n wisecow set image deployment/wisecow wisecow=${{ env.IMAGE_NAME }}:${{ github.sha }}
 
       - name: Verify rollout
-        shell: bash
+        shell: cmd
         run: kubectl -n wisecow rollout status deployment/wisecow --timeout=120s
 
