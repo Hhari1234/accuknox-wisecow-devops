@@ -12,6 +12,23 @@ The build job runs on GitHub-hosted Ubuntu. The deployment job runs on a self-ho
 
 Docker, Kubernetes, GitHub Actions, GitHub Container Registry, Bash, Python, Linux, NGINX Ingress, Git.
 
+## Project Screenshots
+
+### 1. GitHub Actions – CI/CD Pipeline
+![GitHub Actions CI/CD success](docs/screenshots/github-actions-success.png)
+
+Successful GitHub Actions run showing the build-and-publish and Deploy to Kubernetes jobs.
+
+### 2. Kubernetes – Application Deployment
+![Wisecow Kubernetes deployment](docs/screenshots/kubernetes-deployment.png)
+
+Kubernetes deployment showing ready Wisecow pods and the Service exposing port 4499.
+
+### 3. GitHub Repository – Project Structure
+![Wisecow GitHub repository](docs/screenshots/github-repository.png)
+
+GitHub repository showing the project files and latest commit on the main branch.
+
 ## Repository structure
 
 ```text
