@@ -59,3 +59,8 @@ The script reports `[UP]` only when the HTTP status equals `EXPECTED_STATUS` and
 5. Run the system monitor and show metric output. Lower a threshold temporarily to demonstrate an alert.
 
 Capture actual terminal output for submission; do not fabricate test evidence.
+
+## Python Application Health Checker
+
+File: scripts/application_health.py`n
+Uses only the Python standard library. Accepts a URL, optional expected status and timeout, and returns exit code 0 for UP and 1 for DOWN.
