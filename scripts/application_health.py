@@ -8,7 +8,11 @@ import urllib.request
 
 
 def check(url: str, expected_status: int, timeout: int) -> tuple[bool, int | None, str]:
-    request = urllib.request.Request(url, method="GET")
+    try:
+        request = urllib.request.Request(url, method="GET")
+    except ValueError as error:
+        return False, None, f"Invalid URL: {error}"
+
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             status = response.getcode()
