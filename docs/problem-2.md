@@ -1,66 +1,44 @@
-# Problem Statement 2 — Two Bash objectives
+# Problem Statement 2 – System and Application Health Monitoring
 
-The repository implements objectives 1 and 4.
-
-## Objective 1: System Health Monitoring Script
+## Objective 1: System Health Monitoring
 
 File: `scripts/system-health.sh`
 
-Checks:
-
-- CPU utilization from two samples of `/proc/stat`.
-- Memory utilization using `free`.
-- Root filesystem usage using `df`.
-- Running process count using `ps`.
-
-Thresholds can be configured using environment variables. Defaults are CPU 80%, memory 80%, disk 80%, and 300 running processes.
+Checks CPU usage from `/proc/stat`, memory usage with `free`, root filesystem usage with `df`, and running process count with `ps`. Thresholds are configurable through environment variables. The script logs timestamped results and exits 0 when healthy, 1 when a threshold is exceeded, and 2 for missing dependencies or invalid configuration.
 
 ```bash
 chmod +x scripts/system-health.sh
 ./scripts/system-health.sh
 ```
 
-Customize thresholds and log path:
-
-```bash
-CPU_THRESHOLD=75 MEMORY_THRESHOLD=85 DISK_THRESHOLD=90 \
-PROCESS_THRESHOLD=250 LOG_FILE=/tmp/system-health.log \
-./scripts/system-health.sh
-```
-
-Alerts are printed to the console and appended to the configured log file. The script samples CPU for one second before calculating utilization.
-
-## Objective 4: Application Health Checker
+## Objective 4: Application Health Monitoring – Bash
 
 File: `scripts/application-health-check.sh`
 
-Uses `curl` to make an HTTP(S) request, checks the HTTP response status, and optionally verifies expected response content.
+Uses curl to check an HTTP or HTTPS endpoint. It supports expected HTTP status and optional expected response text, timeout configuration, logging, and exit codes 0, 1 and 2.
 
 ```bash
 chmod +x scripts/application-health-check.sh
 ./scripts/application-health-check.sh http://localhost:4499/
 ```
 
-Check an endpoint that should return a specific body marker:
+## Additional Python Application Health Checker
+
+File: `scripts/application_health.py`
+
+Uses only the Python standard library. It accepts a URL, expected HTTP status and timeout.
 
 ```bash
-EXPECTED_STATUS=200 EXPECTED_TEXT='moo' \
-./scripts/application-health-check.sh https://wisecow.example.com/
+python scripts/application_health.py http://localhost:4499/
+python scripts/application_health.py http://localhost:4499/ --expected-status 200 --timeout 10
 ```
 
-The script reports `[UP]` only when the HTTP status equals `EXPECTED_STATUS` and, when configured, the expected text is present. Otherwise it reports `[DOWN]`. Exit code is 0 for UP, 1 for DOWN, and 2 for usage or missing-dependency errors.
+## Unit tests
 
-## Test cases to demonstrate
+File: `tests/test_application_health.py`
 
-1. Start a reachable HTTP server that returns status 200: expect `[UP]`.
-2. Use an unused local port: expect `[DOWN]` and HTTP code `000`.
-3. Set `EXPECTED_STATUS=503` for an endpoint returning 200: expect `[DOWN]`.
-4. Set an `EXPECTED_TEXT` value that is absent from the response: expect `[DOWN]`.
-5. Run the system monitor and show metric output. Lower a threshold temporarily to demonstrate an alert.
+The six tests cover HTTP 200, HTTP 404, HTTP 500, timeout, invalid URL, and connection refused.
 
-Capture actual terminal output for submission; do not fabricate test evidence.
-
-## Python Application Health Checker
-
-File: scripts/application_health.py`n
-Uses only the Python standard library. Accepts a URL, optional expected status and timeout, and returns exit code 0 for UP and 1 for DOWN.
+```bash
+python -m unittest discover -s tests -v
+```

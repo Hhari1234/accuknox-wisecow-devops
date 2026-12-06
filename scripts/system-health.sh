@@ -27,12 +27,17 @@ for cmd in awk df free ps; do
     fi
 done
 
-for threshold in "$CPU_THRESHOLD" "$MEMORY_THRESHOLD" "$DISK_THRESHOLD" "$PROCESS_THRESHOLD"; do
-    if ! [[ "$threshold" =~ ^[0-9]+$ ]]; then
+for threshold in "$CPU_THRESHOLD" "$MEMORY_THRESHOLD" "$DISK_THRESHOLD"; do
+    if ! [[ "$threshold" =~ ^[0-9]+$ ]] || (( threshold < 0 || threshold > 100 )); then
         echo "Invalid threshold value: $threshold" >&2
         exit 2
     fi
 done
+
+if ! [[ "$PROCESS_THRESHOLD" =~ ^[0-9]+$ ]] || (( PROCESS_THRESHOLD < 1 )); then
+    echo "Invalid process threshold value: $PROCESS_THRESHOLD" >&2
+    exit 2
+fi
 
 # Average CPU busy percentage over a one-second sample using /proc/stat.
 read -r _ user1 nice1 system1 idle1 iowait1 irq1 softirq1 steal1 _ < /proc/stat
