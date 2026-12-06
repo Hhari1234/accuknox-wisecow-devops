@@ -8,10 +8,12 @@ MEMORY_THRESHOLD="${MEMORY_THRESHOLD:-80}"
 DISK_THRESHOLD="${DISK_THRESHOLD:-80}"
 PROCESS_THRESHOLD="${PROCESS_THRESHOLD:-300}"
 LOG_FILE="${LOG_FILE:-./system-health.log}"
+ALERTED=0
 
 alert() {
     local message="$1"
     printf '[ALERT] %s %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$message" | tee -a "$LOG_FILE"
+    ALERTED=1
 }
 
 info() {
@@ -21,7 +23,14 @@ info() {
 for cmd in awk df free ps; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         echo "Missing required command: $cmd" >&2
-        exit 1
+        exit 2
+    fi
+done
+
+for threshold in "$CPU_THRESHOLD" "$MEMORY_THRESHOLD" "$DISK_THRESHOLD" "$PROCESS_THRESHOLD"; do
+    if ! [[ "$threshold" =~ ^[0-9]+$ ]]; then
+        echo "Invalid threshold value: $threshold" >&2
+        exit 2
     fi
 done
 
@@ -53,5 +62,9 @@ info "Running processes: ${process_count} (threshold: ${PROCESS_THRESHOLD})"
 (( memory_usage > MEMORY_THRESHOLD )) && alert "Memory usage exceeded threshold: ${memory_usage}%"
 (( disk_usage > DISK_THRESHOLD )) && alert "Disk usage exceeded threshold: ${disk_usage}%"
 (( process_count > PROCESS_THRESHOLD )) && alert "Process count exceeded threshold: ${process_count}"
+
+if (( ALERTED == 1 )); then
+    exit 1
+fi
 
 info "System health check completed."
